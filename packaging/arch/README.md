@@ -1,6 +1,6 @@
 # Arch/AUR Packaging
 
-This directory contains the source package files for the AUR package `obs-frackground`.
+This directory contains the source package files for the AUR package `frackground`.
 
 Build locally with:
 

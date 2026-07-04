@@ -1,8 +1,8 @@
 # Release Notes
 
-## v0.1.0-alpha.1
+## v0.1.0-alpha.2
 
-Initial Linux alpha for `obs-frackground`.
+Rename primary resource identity to Frackground for OBS Forum policy compliance.
 
 ### Scope
 
@@ -17,7 +17,7 @@ Initial Linux alpha for `obs-frackground`.
 Extract the release archive into your home directory:
 
 ```sh
-tar -xzf obs-frackground-v0.1.0-alpha.1-linux-x86_64.tar.gz -C ~/.local --strip-components=1
+tar -xzf frackground-v0.1.0-alpha.2-linux-x86_64.tar.gz -C ~/.local --strip-components=1
 ```
 
 Then restart OBS and add `Frackground Background Removal` as a filter on a video source.
@@ -25,9 +25,9 @@ Then restart OBS and add `Frackground Background Removal` as a filter on a video
 ### Expected Archive Layout
 
 ```text
-obs-frackground/
-├── lib/obs-plugins/obs-frackground.so
-└── share/obs/obs-plugins/obs-frackground/
+frackground/
+├── lib/obs-plugins/frackground.so
+└── share/obs/obs-plugins/frackground/
     ├── frackground.effect
     ├── locale/en-US.ini
     └── rvm_mobilenetv3_fp16.onnx

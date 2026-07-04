@@ -1,6 +1,6 @@
-# obs-frackground
+# Frackground
 
-`obs-frackground` is a Linux-first OBS Studio filter plugin for high-quality background removal, auto greenscreen, and transparent background output.
+Frackground is a Linux-first OBS Studio filter plugin for high-quality background removal, auto greenscreen, and transparent background output.
 
 It uses ONNX Runtime with an RVM-style video matting model to produce a soft alpha matte instead of a hard binary mask. The current release focuses on OBS Studio on Linux, CUDA acceleration when available, and graceful CPU fallback for testing.
 
@@ -70,12 +70,12 @@ Install an ONNX Runtime provider, then install Frackground from AUR:
 
 ```sh
 sudo pacman -S obs-studio onnxruntime-cuda
-yay -S obs-frackground
+yay -S frackground
 ```
 
 For CPU-only testing, use `onnxruntime-cpu` instead of `onnxruntime-cuda`.
 
-AUR package: https://aur.archlinux.org/packages/obs-frackground
+AUR package: https://aur.archlinux.org/packages/frackground
 
 ### Manual Build
 
@@ -126,7 +126,7 @@ The artifact is written to `dist/` and uses OBS's expected user install layout.
 
 ## Troubleshooting
 
-- If OBS does not show the filter, confirm `obs-frackground.so` is in `~/.local/lib/obs-plugins/` and restart OBS.
+- If OBS does not show the filter, confirm `frackground.so` is in `~/.local/lib/obs-plugins/` and restart OBS.
 - If the filter loads but no matte appears, check the `Runtime status` field and OBS logs for model load or inference errors.
 - If CUDA is unavailable, the plugin should fall back to CPU. CPU inference may be too slow for real-time use.
 - If the model path is empty, install or download `rvm_mobilenetv3_fp16.onnx` and select it in the filter settings.

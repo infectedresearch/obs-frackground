@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2026 obs-frackground contributors
+ * SPDX-FileCopyrightText: 2026 frackground contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -16,7 +16,7 @@
 #include <vector>
 
 OBS_DECLARE_MODULE()
-OBS_MODULE_USE_DEFAULT_LOCALE("obs-frackground", "en-US")
+OBS_MODULE_USE_DEFAULT_LOCALE("frackground", "en-US")
 
 namespace {
 
@@ -74,14 +74,14 @@ static void load_effect(FrackgroundFilter *filter)
 {
     char *effect_path = obs_module_file(kEffectFile);
     if (!effect_path) {
-        blog(LOG_ERROR, "[obs-frackground] Failed to resolve %s", kEffectFile);
+        blog(LOG_ERROR, "[frackground] Failed to resolve %s", kEffectFile);
         return;
     }
 
     char *error_string = nullptr;
     filter->effect = gs_effect_create_from_file(effect_path, &error_string);
     if (!filter->effect) {
-        blog(LOG_ERROR, "[obs-frackground] Failed to load effect %s: %s", effect_path,
+        blog(LOG_ERROR, "[frackground] Failed to load effect %s: %s", effect_path,
              error_string ? error_string : "unknown error");
     }
 
@@ -392,26 +392,26 @@ static obs_source_frame *filter_video(void *data, obs_source_frame *frame)
 
     if (!filter->inference_worker->model_loaded()) {
         if (!filter->logged_filter_video_waiting) {
-            blog(LOG_INFO, "[obs-frackground] filter_video is receiving frames; waiting for model load");
+            blog(LOG_INFO, "[frackground] filter_video is receiving frames; waiting for model load");
             filter->logged_filter_video_waiting = true;
         }
         return frame;
     }
 
     if (!filter->logged_filter_video_ready) {
-        blog(LOG_INFO, "[obs-frackground] filter_video has model and frame: format=%d %ux%u linesize=[%u,%u,%u]",
+        blog(LOG_INFO, "[frackground] filter_video has model and frame: format=%d %ux%u linesize=[%u,%u,%u]",
              static_cast<int>(frame->format), frame->width, frame->height, frame->linesize[0], frame->linesize[1],
              frame->linesize[2]);
         filter->logged_filter_video_ready = true;
     } else if (++filter->filter_video_log_count % 120 == 0) {
-        blog(LOG_INFO, "[obs-frackground] filter_video frame count=%d format=%d", filter->filter_video_log_count,
+        blog(LOG_INFO, "[frackground] filter_video frame count=%d format=%d", filter->filter_video_log_count,
              static_cast<int>(frame->format));
     }
 
     if (!frame_format_supported(frame->format) || !frame_planes_available(frame)) {
         if (!filter->logged_unsupported_source_frame) {
             blog(LOG_WARNING,
-                 "[obs-frackground] Raw frame format unsupported or incomplete: format=%d planes=%s %ux%u linesize=[%u,%u,%u]",
+                 "[frackground] Raw frame format unsupported or incomplete: format=%d planes=%s %ux%u linesize=[%u,%u,%u]",
                  static_cast<int>(frame->format), frame_planes_available(frame) ? "yes" : "no", frame->width, frame->height,
                  frame->linesize[0], frame->linesize[1], frame->linesize[2]);
             filter->logged_unsupported_source_frame = true;
@@ -427,13 +427,13 @@ static obs_source_frame *filter_video(void *data, obs_source_frame *frame)
     const float downsample_ratio = rvm_downsample_ratio_for(filter->model_config.quality_mode, output_width, output_height);
     if (filter->inference_worker->submit_frame(std::move(rgb), output_width, output_height, downsample_ratio)) {
         if (!filter->logged_first_submit) {
-            blog(LOG_INFO, "[obs-frackground] Submitted raw frame for inference: %ux%u -> %dx%d", frame->width,
+            blog(LOG_INFO, "[frackground] Submitted raw frame for inference: %ux%u -> %dx%d", frame->width,
                  frame->height, output_width, output_height);
             filter->logged_first_submit = true;
         }
         filter->raw_frame_grace = 120;
     } else if (!filter->logged_submit_dropped) {
-        blog(LOG_WARNING, "[obs-frackground] Raw frame submission dropped: model_loaded=%s size=%zu expected=%zu",
+        blog(LOG_WARNING, "[frackground] Raw frame submission dropped: model_loaded=%s size=%zu expected=%zu",
              filter->inference_worker->model_loaded() ? "yes" : "no", rgb.size(),
              static_cast<size_t>(3 * output_width * output_height));
         filter->logged_submit_dropped = true;
@@ -450,7 +450,7 @@ static void submit_source_frame_for_inference(FrackgroundFilter *filter, obs_sou
     obs_source_frame *frame = obs_source_get_frame(target);
     if (!frame) {
         if (!filter->logged_no_source_frame) {
-            blog(LOG_INFO, "[obs-frackground] Target source did not provide an async frame for direct inference");
+            blog(LOG_INFO, "[frackground] Target source did not provide an async frame for direct inference");
             filter->logged_no_source_frame = true;
         }
         return;
@@ -463,7 +463,7 @@ static void submit_source_frame_for_inference(FrackgroundFilter *filter, obs_sou
             const float downsample_ratio = rvm_downsample_ratio_for(filter->model_config.quality_mode, output_width, output_height);
             if (filter->inference_worker->submit_frame(std::move(rgb), output_width, output_height, downsample_ratio)) {
                 if (!filter->logged_first_submit) {
-                    blog(LOG_INFO, "[obs-frackground] Submitted source frame for inference: %ux%u -> %dx%d", frame->width,
+                    blog(LOG_INFO, "[frackground] Submitted source frame for inference: %ux%u -> %dx%d", frame->width,
                          frame->height, output_width, output_height);
                     filter->logged_first_submit = true;
                 }
@@ -471,7 +471,7 @@ static void submit_source_frame_for_inference(FrackgroundFilter *filter, obs_sou
             }
         }
     } else if (!filter->logged_unsupported_source_frame) {
-        blog(LOG_WARNING, "[obs-frackground] Target source frame format unsupported or incomplete: format=%d planes=%s %ux%u",
+        blog(LOG_WARNING, "[frackground] Target source frame format unsupported or incomplete: format=%d planes=%s %ux%u",
              static_cast<int>(frame->format), frame_planes_available(frame) ? "yes" : "no", frame->width, frame->height);
         filter->logged_unsupported_source_frame = true;
     }
@@ -484,7 +484,7 @@ static void update_matte_texture(FrackgroundFilter *filter)
     RvmFrameResult matte;
     if (!filter->inference_worker || !filter->inference_worker->latest_matte(matte)) {
         if (filter->inference_worker && filter->inference_worker->model_loaded() && !filter->logged_no_latest_matte) {
-            blog(LOG_INFO, "[obs-frackground] No latest matte available on render thread yet");
+            blog(LOG_INFO, "[frackground] No latest matte available on render thread yet");
             filter->logged_no_latest_matte = true;
         }
         return;
@@ -513,7 +513,7 @@ static void update_matte_texture(FrackgroundFilter *filter)
         const uint8_t *data = filter->matte_upload.data();
         filter->matte_texture = gs_texture_create(width, height, GS_R8, 1, &data, GS_DYNAMIC);
         if (!filter->matte_texture && !filter->logged_matte_texture_failed) {
-            blog(LOG_ERROR, "[obs-frackground] Failed to create matte texture: %ux%u", width, height);
+            blog(LOG_ERROR, "[frackground] Failed to create matte texture: %ux%u", width, height);
             filter->logged_matte_texture_failed = true;
         }
         filter->matte_width = width;
@@ -525,11 +525,11 @@ static void update_matte_texture(FrackgroundFilter *filter)
     filter->last_uploaded_matte_sequence = matte_sequence;
 
     if (!filter->logged_first_matte) {
-        blog(LOG_INFO, "[obs-frackground] Uploaded first matte texture: %ux%u seq=%llu", width, height,
+        blog(LOG_INFO, "[frackground] Uploaded first matte texture: %ux%u seq=%llu", width, height,
              static_cast<unsigned long long>(matte_sequence));
         filter->logged_first_matte = true;
     } else if (++filter->matte_upload_log_count % 10 == 0) {
-        blog(LOG_INFO, "[obs-frackground] Uploaded matte texture seq=%llu", static_cast<unsigned long long>(matte_sequence));
+        blog(LOG_INFO, "[frackground] Uploaded matte texture seq=%llu", static_cast<unsigned long long>(matte_sequence));
     }
 }
 
@@ -577,7 +577,7 @@ static void submit_staged_texture_frame(FrackgroundFilter *filter, uint32_t widt
     const int read_index = filter->stage_index;
     if (!filter->stage_valid[read_index]) {
         if (!filter->logged_stage_wait) {
-            blog(LOG_INFO, "[obs-frackground] Waiting for staged texture readback");
+            blog(LOG_INFO, "[frackground] Waiting for staged texture readback");
             filter->logged_stage_wait = true;
         }
         return;
@@ -587,14 +587,14 @@ static void submit_staged_texture_frame(FrackgroundFilter *filter, uint32_t widt
     uint32_t linesize = 0;
     if (!gs_stagesurface_map(filter->stage_surfaces[read_index], &data, &linesize)) {
         if (!filter->logged_stage_map_failed) {
-            blog(LOG_WARNING, "[obs-frackground] Failed to map staged texture readback");
+            blog(LOG_WARNING, "[frackground] Failed to map staged texture readback");
             filter->logged_stage_map_failed = true;
         }
         return;
     }
 
     if (!filter->logged_stage_ready) {
-        blog(LOG_INFO, "[obs-frackground] Mapped staged texture readback: %ux%u linesize=%u", width, height, linesize);
+        blog(LOG_INFO, "[frackground] Mapped staged texture readback: %ux%u linesize=%u", width, height, linesize);
         filter->logged_stage_ready = true;
     }
 
@@ -606,11 +606,11 @@ static void submit_staged_texture_frame(FrackgroundFilter *filter, uint32_t widt
         const float downsample_ratio = rvm_downsample_ratio_for(filter->model_config.quality_mode, output_width, output_height);
         if (filter->inference_worker->submit_frame(std::move(rgb), output_width, output_height, downsample_ratio) &&
             !filter->logged_first_submit) {
-            blog(LOG_INFO, "[obs-frackground] Submitted rendered texture for inference: %ux%u -> %dx%d", width, height,
+            blog(LOG_INFO, "[frackground] Submitted rendered texture for inference: %ux%u -> %dx%d", width, height,
                  output_width, output_height);
             filter->logged_first_submit = true;
         } else if (++filter->submit_log_count % 60 == 0) {
-            blog(LOG_INFO, "[obs-frackground] Submitted rendered texture frame count=%d", filter->submit_log_count);
+            blog(LOG_INFO, "[frackground] Submitted rendered texture frame count=%d", filter->submit_log_count);
         }
     }
 
@@ -661,12 +661,12 @@ static void *filter_create(obs_data_t *settings, obs_source_t *source)
             provider_list << ", ";
         provider_list << providers[i];
     }
-    blog(LOG_INFO, "[obs-frackground] ONNX Runtime providers: %s", provider_list.str().c_str());
+    blog(LOG_INFO, "[frackground] ONNX Runtime providers: %s", provider_list.str().c_str());
     blog(filter->inference_worker->cuda_available() ? LOG_INFO : LOG_WARNING,
-         "[obs-frackground] CUDA execution provider %s",
+         "[frackground] CUDA execution provider %s",
          filter->inference_worker->cuda_available() ? "available" : "not available");
     blog(filter->inference_worker->migraphx_available() ? LOG_INFO : LOG_WARNING,
-         "[obs-frackground] MIGraphX execution provider %s",
+         "[frackground] MIGraphX execution provider %s",
          filter->inference_worker->migraphx_available() ? "available" : "not available");
     filter->inference_worker->start();
 
@@ -675,7 +675,7 @@ static void *filter_create(obs_data_t *settings, obs_source_t *source)
     obs_leave_graphics();
 
     filter_update(filter.get(), settings);
-    blog(LOG_INFO, "[obs-frackground] Filter created");
+    blog(LOG_INFO, "[frackground] Filter created");
     return filter.release();
 }
 
@@ -824,6 +824,6 @@ bool obs_module_load(void)
     info.video_render = filter_render;
 
     obs_register_source(&info);
-    blog(LOG_INFO, "[obs-frackground] Plugin loaded");
+    blog(LOG_INFO, "[frackground] Plugin loaded");
     return true;
 }
