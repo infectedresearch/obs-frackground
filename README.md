@@ -22,7 +22,10 @@ Frackground tracks head movement while preserving hair and face detail. A higher
 
 ## Community
 
-- Fracktron: https://fracktron.com
+- Fracktron: https://fracktron.com/about/
+- Phone as an OBS camera: https://fracktron.com/camera/
+- Setup guide: https://fracktron.com/guides/phone-camera-for-obs/
+- Developers: https://fracktron.com/developers/
 - Discord: https://discord.gg/VgyvqkQntp
 - Twitch: https://twitch.tv/infectedresearch
 
